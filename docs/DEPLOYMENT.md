@@ -27,7 +27,7 @@ Scope: a limited pilot with fictional or non-confidential simulation content (de
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | Developer (approver)            | Approves each push, tag and live action                                                                                                                    | Every step                                 |
 | Cloudflare account owner        | Dashboard access to the account on the **Workers Free** plan; the API token `CLOUDFLARE_API_TOKEN` ("Edit Cloudflare Workers" template, this account only) | P2, P7, P8, rollback                       |
-| GitHub repository administrator | Settings of `NGG-Global/NGGAgent`: secrets, environments                                                                                                   | P2, P4                                     |
+| GitHub repository administrator | Settings of `NGG-projects/NGG-Simulation-Studio`: secrets, environments                                                                                    | P2, P4                                     |
 | Supabase project owner (shared) | SQL Editor of the shared project                                                                                                                           | P3, P10 (administrators and organisations) |
 | Groq account owner              | The Groq console of the free-plan organisation that owns the key                                                                                           | P2, P8                                     |
 | NGG platform administrator      | An NGG profile with `is_platform_admin` (created once, P10)                                                                                                | P9, P10, the AI administration page        |
@@ -74,7 +74,7 @@ Agree the pilot size, dates, client organisation and simulations with NGG (docs/
 3. **Supabase:** the organisation that owns the shared project is on the Free plan with no payment method. (Supabase's pages do not say whether a Free organisation is restricted or billed beyond its quotas; NGG's limits in `ngg_simulation.app_limits` keep its own share small.)
 4. **Groq:** console → **Settings** → **Billing**: the organisation is on the free plan; do not upgrade to the Developer tier. Then console → **Settings** → **Limits**: for `openai/gpt-oss-20b` (feedback) the page should show at least 8,000 tokens a minute and 200,000 a day. Production's ceilings for it are 7,000 and 180,000, so that feedback for a six-message conversation fits (at the preview's 5,500 none fits). If the console shows lower figures, tell Claude before P7 so the ceilings are set below them.
 5. **GitHub Actions:** organisation billing has no payment method, or an Actions budget that stops at zero (MANUAL_ACTIONS B5).
-6. **Deployment token:** the `CLOUDFLARE_API_TOKEN` repository secret was created on 2026-11-26 with a 30-day expiry. If it expires before the deployment, create a new token (Cloudflare → **My Profile** → **API Tokens** → **Create Token** → template **Edit Cloudflare Workers** → this account only), then replace the secret at https://github.com/NGG-Global/NGGAgent/settings/secrets/actions. Never paste the token into chat.
+6. **Deployment token:** the `CLOUDFLARE_API_TOKEN` repository secret was created on 2026-11-26 with a 30-day expiry. If it expires before the deployment, create a new token (Cloudflare → **My Profile** → **API Tokens** → **Create Token** → template **Edit Cloudflare Workers** → this account only), then replace the secret at https://github.com/NGG-projects/NGG-Simulation-Studio/settings/secrets/actions. Never paste the token into chat.
 
 ### P3. Database: confirm migrations 1-11 (HUMAN ACTION)
 
@@ -86,9 +86,9 @@ Review procedure for any future migration (unchanged): it must pass `npm run lin
 
 Repository **Settings** → **Environments** → **New environment** → name `production` → **Required reviewers**: add the developer (and a second person if possible) → **Save protection rules**. Optionally restrict **Deployment branches and tags** to tags matching `pilot-v*`. With this rule, every production run waits until a reviewer presses **Approve and deploy**.
 
-### P5. Push the Phase 11 commits (CLAUDE, after approval)
+### P5. Bring Phases 9-11 to the preview (HUMAN merges)
 
-The push deploys the **preview** (it changes `apps/`), not production. It brings the participant-text rule, the rehearsal role check and the other Phase 11 fixes to the preview.
+Since the repository moved to `NGG-projects/NGG-Simulation-Studio` (docs/REPOSITORY_MIGRATION.md), the preview deploys when changes reach `main`. Merging the pull request that re-points the deployment deploys the **preview** (not production) with the participant-text rule, the rehearsal role check and the other Phase 9-11 changes.
 
 ### P6. Switch the preview's live AI off (CLAUDE, after approval)
 

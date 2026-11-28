@@ -10,7 +10,7 @@ Persistent rules for working in this repository. Product context is in SPEC.md, 
 - **Demo is labelled.** Anything produced by the mock provider carries `generation.simulated: true` and is labelled in the UI. Demo routes live under `/api/demo/*` only.
 - **No external changes without approval.** Do not push, deploy, create cloud resources, or change remote settings unless the developer has approved that specific action.
 - **One phase at a time.** Finish, verify, document and commit a phase, then stop.
-- **A push can deploy.** `.github/workflows/deploy-preview.yml` deploys the preview on every push to the development branch that changes `apps/`, `packages/`, the lockfiles or the workflow. When asking for push approval, say whether the push will deploy.
+- **A merge can deploy.** `.github/workflows/deploy-preview.yml` deploys the preview whenever changes to `apps/`, `packages/`, the lockfiles or the workflow reach `main` (a merged pull request, or a direct push to `main`). Pushing a development branch never deploys. When asking for approval to merge or push to `main`, say whether it will deploy. Production deploys only from a `pilot-v*` tag with approval (docs/DEPLOYMENT.md).
 
 ## Shared Supabase project (Phase 3)
 

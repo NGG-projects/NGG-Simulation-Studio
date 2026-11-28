@@ -2,16 +2,17 @@
 # apps/api/wrangler.jsonc). Every run passes `npm run check` first; nothing is deployed otherwise.
 #
 # When it runs:
-#   - on a push to the development branch that changes application code (each push is approved
-#     by the developer, so each deploy is too); documentation-only pushes do not deploy;
-#   - manually (Actions > Deploy preview > Run workflow) once this file is on the default branch.
+#   - when application code reaches `main` (a merged pull request, approved by the developer);
+#     documentation-only changes do not deploy;
+#   - manually (Actions > Deploy preview > Run workflow).
+# Development happens on other branches; pushing them never deploys.
 # Needs the repository secret CLOUDFLARE_API_TOKEN (docs/MANUAL_ACTIONS.md, A0). The token is
 # never printed; GitHub masks secrets in logs.
 name: Deploy preview
 
 on:
   push:
-    branches: [ccr-3f21c6aa-wbu182]
+    branches: [main]
     paths:
       - 'apps/**'
       - 'packages/**'
