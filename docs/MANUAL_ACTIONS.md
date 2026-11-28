@@ -22,13 +22,13 @@ Done: Cloudflare account on the Free plan (no payment method); API token `ngg-si
 
 Steps, all in a browser (done):
 
-1. **Store the token in GitHub.** Open https://github.com/NGG-Global/NGGAgent/settings/secrets/actions (or the repository's **Settings** → **Secrets and variables** → **Actions**), select **New repository secret**, Name `CLOUDFLARE_API_TOKEN`, paste the token as the value, **Add secret**. Never paste it into chat, issues or commits. If the token is no longer at hand, create a new one the same way (My Profile → API Tokens) and delete the old one.
+1. **Store the token in GitHub.** Open https://github.com/NGG-projects/NGG-Simulation-Studio/settings/secrets/actions (or the repository's **Settings** → **Secrets and variables** → **Actions**), select **New repository secret**, Name `CLOUDFLARE_API_TOKEN`, paste the token as the value, **Add secret**. Never paste it into chat, issues or commits. If the token is no longer at hand, create a new one the same way (My Profile → API Tokens) and delete the old one.
 2. **Confirm GitHub Actions cannot cost money (B5).** For a private repository, GitHub includes a monthly amount of Actions usage and, without a payment method, blocks usage once it is used up. Open the organisation's billing page (https://github.com/organizations/NGG-Global/settings/billing, or organisation **Settings** → billing) and check that no payment method is on file, or that the Actions budget is set to stop at zero. One deploy takes roughly 5 minutes of runner time.
 3. **Approve the push** of the workflow. The push starts the workflow `.github/workflows/deploy-preview.yml`, which runs every check and then deploys. Claude Code watches the run and reports the address.
 
 How it works afterwards:
 
-- **Each approved push to the development branch that changes application code deploys the preview.** Documentation-only pushes do not. When the work is merged into the default branch, **Actions** → **Deploy preview** → **Run workflow** is also available.
+- **Each merge into `main` that changes application code deploys the preview** (since 2026-11-28, A16). Development branches and documentation-only changes do not. **Actions** → **Deploy preview** → **Run workflow** deploys `main` again by hand.
 - **Re-deploy without changes:** GitHub → **Actions** → the latest "Deploy preview" run → **Re-run all jobs**.
 - **Undo:** Cloudflare dashboard → **Workers & Pages** → `ngg-simulation-studio-preview` → **Deployments** → three-dot menu on an earlier version → **Rollback**. To remove the preview completely, delete the Worker in its **Settings**.
 - **Who can open it:** the address is public; share it internally only (fictional demo data). Cloudflare Access can add a login; check its free-plan terms first.
@@ -45,7 +45,7 @@ Phases 1 to 3 and the logo were pushed with your approval on 2026-11-26. Each la
 ### A2. Verify on your own machine
 
 ```bash
-git fetch origin ccr-3f21c6aa-wbu182 && git switch ccr-3f21c6aa-wbu182
+git clone https://github.com/NGG-projects/NGG-Simulation-Studio && cd NGG-Simulation-Studio
 nvm use            # or install Node.js 22.22+
 npm ci
 npm run check      # includes the migration safety check and 95 database tests on PGlite
@@ -216,6 +216,16 @@ Phase 11 audited the implementation, fixed what the audit found, and prepared a 
 6. **Controlled live Hebrew check (needs approval for the run).** Prepared and tested in-process, not run: `NGG_LIVE_CHECK_APPROVED=yes NGG_PILOT_LINK=<link to a fictional simulation> npm run pilot:live-check -w @ngg/api`. About ten provider calls. Two NGG reviewers read the result.
 7. **Optional hardening (decisions):** a per-client rate limit needs a custom domain with a Cloudflare rate-limiting rule, or the Workers rate-limiting binding once its free-plan terms are verified (SECURITY_REVIEW.md, M1-M3); Cloudflare Turnstile on participant links (A14 step 7).
 8. **Deployment token expiry.** `CLOUDFLARE_API_TOKEN` was created on 2026-11-26 with a 30-day expiry; renew it before the pilot (DEPLOYMENT.md, P2 step 6).
+
+### A16. Repository moved to NGG-projects/NGG-Simulation-Studio (2026-11-28)
+
+On 2026-11-28 GitHub randomised the password of the account `NGG-Global`, revoked its authorisations and restricted the account; `NGG-Global/NGGAgent` could no longer be pushed to. The complete history (34 commits, including the five that had not been pushed) was imported into the new private repository **https://github.com/NGG-projects/NGG-Simulation-Studio** (`main`, on top of its initial commit; no force push). Procedure and reasons: docs/REPOSITORY_MIGRATION.md.
+
+1. **Done:** organisation `NGG-projects` and repository created; the Claude GitHub App installed for it; history imported (no deployment ran).
+2. **Changed with the move:** the preview now deploys when changes reach `main` (a merged pull request), not on pushes to a development branch; links in the documentation point to the new repository.
+3. **Open (HUMAN):** sign in to Cloudflare by email, check its deployments and audit log, create a new `CLOUDFLARE_API_TOKEN`, revoke the old one, and store the new one in the new repository (REPOSITORY_MIGRATION.md, part B). The first merge into `main` deploys the preview only once that secret exists.
+4. **Open (HUMAN):** a second owner of `NGG-projects` from NGG when possible; GitHub Support for `NGG-Global` (MANUAL_ACTIONS A15 is otherwise unchanged).
+5. **When `NGG-Global` is restored:** archive `NGG-Global/NGGAgent` so that nobody pushes to it by mistake.
 
 ## B. Decisions still open
 

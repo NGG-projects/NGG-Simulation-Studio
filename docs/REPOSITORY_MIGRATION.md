@@ -1,5 +1,7 @@
 # Moving the repository to a new GitHub owner and redeploying
 
+**Status (2026-11-28):** parts A and D step 1 are done: the history is in https://github.com/NGG-projects/NGG-Simulation-Studio (`main`), and the pull request that deploys the preview from `main` is open. Part B (Cloudflare) remains.
+
 Written 2026-11-28, after the GitHub account `NGG-Global` (owner of `NGG-Global/NGGAgent`) was restricted by GitHub. Purpose: keep developing and deploying from a new GitHub location without waiting for GitHub Support. Every step that changes a live resource still needs the developer's approval; steps marked **HUMAN** can only be done by a person.
 
 ## 1. Recommendation
@@ -13,7 +15,7 @@ Written 2026-11-28, after the GitHub account `NGG-Global` (owner of `NGG-Global/
 
 | Item                                       | After the move                                                                                      |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Code and history                           | New private repository `<OWNER>/NGGAgent`, all 34 commits, default branch `main`                    |
+| Code and history                           | New private repository `NGG-projects/NGG-Simulation-Studio`, all 34 commits, default branch `main`  |
 | Preview deployment                         | Same Worker `ngg-simulation-studio-preview`, same address; deploys when changes reach `main`        |
 | Production (prepared, not deployed)        | Unchanged: `pilot-v*` tag plus approval in the GitHub environment `production` (docs/DEPLOYMENT.md) |
 | `CLOUDFLARE_API_TOKEN`                     | New token, stored in the new repository                                                             |
@@ -46,7 +48,7 @@ Written 2026-11-28, after the GitHub account `NGG-Global` (owner of `NGG-Global/
 
 ### Part D. Import and redeploy (CLAUDE, after your approval)
 
-1. **Import (this session, or a new one).** Tell Claude the repository's full name (`<OWNER>/NGGAgent`). Claude attaches it and pushes the complete history as `main`. **This push does not deploy anything:** the deployment workflow in that history still listens to the old branch name.
+1. **Import (this session, or a new one).** Tell Claude the repository's full name (`NGG-projects/NGG-Simulation-Studio`). Claude attaches it and pushes the complete history as `main`. **This push does not deploy anything:** the deployment workflow in that history still listens to the old branch name.
 2. **Re-point the repository (a reviewed change).** Claude updates the deployment workflow so that the preview deploys when changes reach `main`, updates the links in the documentation to the new repository, records the move in docs/MANUAL_ACTIONS.md, runs every check and the end-to-end tests, and opens a pull request into `main`.
 3. **Deploy.** You merge the pull request on GitHub (tablet-friendly: **Merge pull request**). **Merging deploys the preview** with Phases 9, 10 and 11; migrations 10 and 11 are already applied. Claude watches the run and checks `/api/health` and `/api/health/database`.
 4. **From then on:** each Claude Code session works on its own branch and opens a pull request; merging into `main` deploys the preview; production is released only with a `pilot-v*` tag and approval (docs/DEPLOYMENT.md).
@@ -68,11 +70,11 @@ Only if part B fails. This creates new cloud resources, so each step needs your 
 
 ## 4. Claude Code prompt
 
-Paste the prompt below into a **new** Claude Code session started on the new repository (`<OWNER>/NGGAgent`, replaced with its real name). Use it after part D step 1 (the import). If this session is still open, you can instead ask it to do part D directly.
+Paste the prompt below into a **new** Claude Code session started on the new repository (`NGG-projects/NGG-Simulation-Studio`, replaced with its real name). Use it after part D step 1 (the import). If this session is still open, you can instead ask it to do part D directly.
 
 ```text
 Context: this is NGG Simulation Studio. On 2026-11-28 the repository was imported from
-NGG-Global/NGGAgent (commit dcf1e7a, all history) into <OWNER>/NGGAgent because the original
+NGG-Global/NGGAgent (commit dcf1e7a, all history) into NGG-projects/NGG-Simulation-Studio because the original
 GitHub account was restricted by GitHub. Cloudflare (Worker ngg-simulation-studio-preview),
 the shared Supabase project and the AI provider keys are unchanged and still running.
 Migrations 1-11 are applied. Phases 9, 10 and 11 are committed but have never been deployed.
@@ -88,7 +90,7 @@ Do the following, in order, and stop for my approval where stated:
    - .github/workflows/deploy-preview.yml: deploy on pushes to `main` (replace the old branch
      name `ccr-3f21c6aa-wbu182`); keep the paths filter, the checks and the post-deploy checks.
    - Replace links to github.com/NGG-Global/NGGAgent/blob/ccr-3f21c6aa-wbu182/ with
-     github.com/<OWNER>/NGGAgent/blob/main/ in docs (SUPABASE_TABLET_GUIDE.md, DEPLOYMENT.md,
+     github.com/NGG-projects/NGG-Simulation-Studio/blob/main/ in docs (SUPABASE_TABLET_GUIDE.md, DEPLOYMENT.md,
      MANUAL_ACTIONS.md, REPOSITORY_MIGRATION.md) and update instructions that say the preview
      deploys on pushes to the development branch (CLAUDE.md "A push can deploy",
      MANUAL_ACTIONS A0, DEPLOYMENT.md): it now deploys when changes reach `main`.
